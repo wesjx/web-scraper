@@ -1,0 +1,7 @@
+# Local dev only (matches docker-compose.yml). Activate with SPRING_PROFILES_ACTIVE=local.
+# Never use this profile in production.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/webscraper}
+    username: ${DB_USERNAME:webscraper}
+    password: ${DB_PASSWORD:webscraper_dev}

@@ -1,3 +1,25 @@
 spring:
   application:
     name: web-scraper
+  # No defaults: the app fails fast if these are missing.
+  # For local dev run with the "local" profile (application-local.yaml).
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

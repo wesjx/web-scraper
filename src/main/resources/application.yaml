@@ -15,6 +15,10 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+# Required: startup fails if blank (validated in AdminProperties). Never log or commit it.
+admin:
+  api-key: ${ADMIN_API_KEY}
+
 management:
   endpoints:
     web:

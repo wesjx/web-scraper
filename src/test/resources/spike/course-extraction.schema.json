@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "title": {"type": ["string", "null"]},
+    "degree": {"type": ["string", "null"], "enum": ["BACHELOR", "MASTER", "DOCTORATE", "TECHNICAL", null]},
+    "tuitionFee": {"type": ["number", "null"], "minimum": 0},
+    "startDate": {"type": ["string", "null"], "format": "date"},
+    "durationMonths": {"type": ["integer", "null"]}
+  },
+  "required": ["title", "degree", "tuitionFee", "startDate", "durationMonths"],
+  "additionalProperties": false
+}

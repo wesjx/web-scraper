@@ -33,3 +33,8 @@ build/
 .vscode/
 
 *.env
+
+.claude
+CLAUDE.md
+
+.DS_Store

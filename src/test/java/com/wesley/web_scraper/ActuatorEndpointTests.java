@@ -38,7 +38,7 @@ class ActuatorEndpointTests {
 	@ParameterizedTest
 	@ValueSource(strings = {"env", "info", "beans", "configprops", "heapdump"})
 	void sensitiveEndpointsAreNotExposed(String endpoint) throws Exception {
-		mockMvc.perform(get("/actuator/" + endpoint)).andExpect(status().isNotFound());
+		mockMvc.perform(get("/actuator/" + endpoint).header("X-API-Key", "test-admin-key")).andExpect(status().isNotFound());
 	}
 
 }

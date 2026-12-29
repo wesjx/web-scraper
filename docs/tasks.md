@@ -22,11 +22,11 @@ created: 2026-12-19
 - **Done when:** `./mvnw test` passes and the app starts connected to Postgres.
 
 ## 2. Source registration (admin API)
-- [ ] `Source` entity + Flyway migration
-- [ ] Repository + service
-- [ ] `POST /sources` and `GET /sources`
-- [ ] Integration tests with Testcontainers
-- [ ] `X-API-Key` header auth (`ApiKeyFilter`, `ADMIN_API_KEY` env var)
+- [x] `Institution` + `Source` entities + Flyway migration (V1)
+- [x] Repository + service
+- [x] `POST/GET /institutions`, `POST/GET /sources`, `GET /sources/{id}`, `PATCH /sources/{id}` (activate/deactivate)
+- [x] Integration tests with Testcontainers
+- [x] `X-API-Key` header auth (`ApiKeyFilter`, `ADMIN_API_KEY` env var)
 - **Done when:** admin can register and list URLs via API.
 
 ## 3. Page fetcher (Playwright)

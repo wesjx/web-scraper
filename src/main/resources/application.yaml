@@ -19,6 +19,18 @@ spring:
 admin:
   api-key: ${ADMIN_API_KEY}
 
+scraper:
+  max-chars: 100000
+  navigation-timeout: 30s
+  total-timeout: 60s
+  max-redirects: 5
+  max-response-bytes: 5242880
+  max-subresources: 200
+  max-total-bytes: 20971520
+  dns-timeout: 5s
+  # Identifies the bot in the User-Agent. May be blank (no mailto part, a warning is logged): set it in production.
+  contact-email: ${SCRAPER_CONTACT_EMAIL:}
+
 management:
   endpoints:
     web:

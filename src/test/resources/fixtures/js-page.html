@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><title>JS page</title></head>
+<body>
+<h1>Static heading</h1>
+<div id="target">placeholder</div>
+<div id="probe"></div>
+<script>
+  // The rendered text is assembled at runtime, so it only shows up if JavaScript really ran.
+  document.getElementById('target').textContent = 'Rendered ' + 'by ' + 'JS ' + (20 + 22);
+  var probe = document.getElementById('probe');
+  fetch('http://127.0.0.1:__PORT__/secret').then(function () { probe.textContent = 'PROBE_REACHED'; })
+    .catch(function () { probe.textContent = 'PROBE_BLOCKED'; });
+</script>
+</body>
+</html>

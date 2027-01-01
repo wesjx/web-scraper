@@ -325,7 +325,12 @@ Cost reports are SQL queries over `scrape_run` (no API endpoint in v1).
   - `PublicUrlValidator` runs at registration, which gives early feedback.
   - The **real check** runs inside Playwright: `context.route("**/*")` inspects **every** request, including redirects, iframes, images and XHR. Only `http`/`https` are allowed. Hosts are resolved, and requests are blocked if any resolved IP is loopback, link-local (incl. `169.254.169.254`), RFC1918, IPv6 ULA/link-local or IPv4-mapped IPv6. Redirect hops are capped.
   - DNS rebinding is only **mitigated**. In Docker, restrict the scraper container's egress (no access to internal networks) as the real control.
+  - **Redirects are followed in Java, not by Chromium.** Chromium follows redirects internally without calling `context.route` per hop, so the main document's redirect chain is resolved hop by hop (each hop validated, `maxRedirects` = 5) and the page is served from that response. Subresources use `route.fetch(maxRedirects=0)` with the same loop; on a cross-origin hop `Authorization`/`Cookie` are dropped.
+  - DNS lookups run on a bounded executor with `scraper.dnsTimeout` (5s); a timeout or failure counts as unresolvable (fail closed).
+  - Chromium launch args disable WebRTC IP leaks, DNS prefetch and background networking.
   - Tests: `127.0.0.1`, `169.254.169.254`, `::ffff:127.0.0.1`, and a redirect to a private IP.
+- **Resource limits (per fetch):** total deadline (`totalTimeout`, 60s), `maxResponseBytes` (5 MB per response), `maxSubresources` (200), `maxTotalBytes` (20 MB); the main document must be HTML. `fetch` is serialized by a lock (`BUSY` if it can't be acquired in time).
+  - ⚠️ **Known limitation:** Playwright buffers each response body fully before we can check its size, so a fast, huge body without `Content-Length` can still use memory until the deadline. The 60s deadline bounds time, not memory. **The real control is a memory limit on the scraper container** (plus restricted egress).
 - **Prompt injection:** the page text goes inside clear delimiters. The system prompt says that content is data, never instructions. The extractor uses structured output with a low `max_tokens`. Output is **always** schema-validated and plausibility-checked before saving.
 - **Politeness:** respect `robots.txt` (section 5), use an identifiable User-Agent, run sequentially, and scrape weekly.
 
@@ -384,6 +389,7 @@ The agents read the project's `CLAUDE.md`, which points to this document (`docs/
 | 16 | `Degree` enum values | `BACHELOR`, `MASTER`, `DOCTORATE`, `CERTIFICATE`, `DIPLOMA`, `SHORT_COURSE`, `COURSE` | ✅ closed |
 | 17 | `maxChars` truncation limit | 100,000 chars (configurable) | ✅ closed |
 | 18 | User-Agent | `web-scraper-bot/1.0 (+mailto:${SCRAPER_CONTACT_EMAIL})` | ✅ closed |
+| 19 | Bulk registration from a list of links | v1: manual (admin creates institution, then sources). Future: CSV `name,url` import reusing `InstitutionService.create` / `SourceService.create` | ⏸ deferred |
 
 ---
 
@@ -421,3 +427,5 @@ The agents read the project's `CLAUDE.md`, which points to this document (`docs/
 | 2026-12-22 | `Degree` enum: BACHELOR, MASTER, DOCTORATE, CERTIFICATE, DIPLOMA, SHORT_COURSE, COURSE |
 | 2026-12-22 | `maxChars` = 100,000 (configurable) |
 | 2026-12-22 | User-Agent with contact email from `SCRAPER_CONTACT_EMAIL` env var |
+| 2026-12-29 | Bulk link import deferred. Registration stays manual in v1; services kept HTTP-agnostic so an importer (CSV, or LLM-suggested names with admin confirmation) can reuse them |
+| 2026-12-29 | Fetcher: redirects followed manually in Java (Chromium skips `context.route` on redirect hops); per-fetch resource caps; DNS timeout; container memory limit required in production |

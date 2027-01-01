@@ -20,9 +20,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import com.jayway.jsonpath.JsonPath;
+import com.wesley.web_scraper.FakeDnsConfiguration;
 import com.wesley.web_scraper.TestcontainersConfiguration;
 
-@Import(TestcontainersConfiguration.class)
+@Import({ TestcontainersConfiguration.class, FakeDnsConfiguration.class })
 @SpringBootTest
 @AutoConfigureMockMvc
 class AdminApiValidationTests {
@@ -143,6 +144,17 @@ class AdminApiValidationTests {
 		create("/institutions", "{\"name\":\"" + name + "\"}");
 		mvc.perform(auth(post("/institutions")).content("{\"name\":\"" + name + "\"}"))
 				.andExpect(status().isConflict()).andExpect(jsonPath("$.status").value(409));
+	}
+
+	@org.junit.jupiter.params.ParameterizedTest
+	@ValueSource(strings = { "http://127.0.0.1/x", "http://169.254.169.254/latest/meta-data", "http://10.0.0.5/",
+			"http://[::1]/", "http://[::ffff:127.0.0.1]/" })
+	void privateSourceUrlReturns400(String url) throws Exception {
+		String inst = create("/institutions", "{\"name\":\"Ssrf " + UUID.randomUUID() + "\"}");
+		long id = ((Number) JsonPath.read(inst, "$.id")).longValue();
+		mvc.perform(auth(post("/sources")).content("{\"institutionId\":" + id + ",\"url\":\"" + url + "\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("non-public")));
 	}
 
 }

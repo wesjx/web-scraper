@@ -20,10 +20,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import com.wesley.web_scraper.FakeDnsConfiguration;
 import com.wesley.web_scraper.TestcontainersConfiguration;
 import com.jayway.jsonpath.JsonPath;
 
-@Import(TestcontainersConfiguration.class)
+@Import({ TestcontainersConfiguration.class, FakeDnsConfiguration.class })
 @SpringBootTest
 @AutoConfigureMockMvc
 class AdminApiIntegrationTests {

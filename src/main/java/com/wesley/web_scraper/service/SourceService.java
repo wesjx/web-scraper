@@ -12,6 +12,8 @@ import com.wesley.web_scraper.domain.Institution;
 import com.wesley.web_scraper.domain.Source;
 import com.wesley.web_scraper.repository.InstitutionRepository;
 import com.wesley.web_scraper.repository.SourceRepository;
+import com.wesley.web_scraper.scraper.fetch.PublicUrlValidator;
+import com.wesley.web_scraper.scraper.fetch.UnsafeUrlException;
 
 @Service
 @Transactional(readOnly = true)
@@ -21,10 +23,13 @@ public class SourceService {
 
 	private final SourceRepository sources;
 	private final InstitutionRepository institutions;
+	private final PublicUrlValidator urlValidator;
 
-	public SourceService(SourceRepository sources, InstitutionRepository institutions) {
+	public SourceService(SourceRepository sources, InstitutionRepository institutions,
+			PublicUrlValidator urlValidator) {
 		this.sources = sources;
 		this.institutions = institutions;
+		this.urlValidator = urlValidator;
 	}
 
 	@Transactional
@@ -32,7 +37,12 @@ public class SourceService {
 		Institution institution = institutions.findById(institutionId)
 				.orElseThrow(() -> new NotFoundException("Institution " + institutionId + " not found"));
 		String url = normalizeAndValidate(rawUrl);
-		// TODO(Task 3): call PublicUrlValidator (SSRF guard, IP checks) here.
+		try {
+			urlValidator.validate(url);
+		}
+		catch (UnsafeUrlException e) {
+			throw new InvalidUrlException(e.getMessage());
+		}
 		if (sources.existsByUrl(url)) {
 			throw new ConflictException("Source url already exists");
 		}

@@ -30,10 +30,10 @@ created: 2026-12-19
 - **Done when:** admin can register and list URLs via API.
 
 ## 3. Page fetcher (Playwright)
-- [ ] `PlaywrightFetcher` opens URL (all sites); Jsoup only cleans returned HTML
-- [ ] Remove nav, footer, scripts, styles; size cap
-- [ ] SSRF guard: block internal IPs on every request + tests
-- [ ] Test with local HTML fixture
+- [x] `PlaywrightFetcher` opens URL (all sites); Jsoup only cleans returned HTML
+- [x] Remove nav, footer, scripts, styles; size cap
+- [x] SSRF guard: block internal IPs on every request + tests
+- [x] Test with local HTML fixture
 - **Done when:** given a URL, returns clean text.
 
 ## 4. AI extractor (Claude Haiku)
